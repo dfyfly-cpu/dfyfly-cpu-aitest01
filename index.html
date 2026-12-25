@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>國中必備英文單字聽力選選看 V8.2（擬真人聲切換＋完整主題）</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 14px;
+    font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+    color: #1e293b;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(-45deg, #e0f2fe, #ede9fe, #fef3c7, #dcfce7);
+    background-size: 400% 400%;
+    animation: gradientFlow 18s ease infinite;
+    position: relative;
+    overflow-x: hidden;
+  }
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .bg-bubbles {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bg-bubbles span {
+    position: absolute; display: block; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    animation: floatUp 22s linear infinite;
+    bottom: -120px;
+  }
+  .bg-bubbles span:nth-child(1) { left: 8%; width: 70px; height: 70px; animation-duration: 20s; }
+  .bg-bubbles span:nth-child(2) { left: 26%; width: 36px; height: 36px; animation-duration: 15s; animation-delay: 2s; }
+  .bg-bubbles span:nth-child(3) { left: 52%; width: 95px; height: 95px; animation-duration: 25s; animation-delay: 4s; }
+  .bg-bubbles span:nth-child(4) { left: 74%; width: 48px; height: 48px; animation-duration: 17s; animation-delay: 1s; }
+  .bg-bubbles span:nth-child(5) { left: 90%; width: 64px; height: 64px; animation-duration: 21s; animation-delay: 5s; }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 0.65; }
+    100% { transform: translateY(-115vh) scale(1.25); opacity: 0; }
+  }
+  .container { width: 100%; max-width: 780px; position: relative; z-index: 1; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0 0 6px 0; font-size: 1.42rem; color: #0f172a; text-shadow: 0 1px 2px rgba(255,255,255,0.8); }
+  .vocab-badge { display: inline-block; background: rgba(219,234,254,0.92); color: #1e40af; font-size: 0.88rem; font-weight: 700; padding: 5px 14px; border-radius: 999px; border: 1px solid #93c5fd; }
+  .control-bar { background: rgba(255,255,255,0.92); backdrop-filter: blur(6px); border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 10px rgba(15,23,42,0.05); }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctrl-label { font-size: 0.88rem; color: #334155; font-weight: 700; }
+  .btn-import { display: inline-block; background: #4f46e5; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+  .btn-import:hover { background: #4338ca; }
+  .btn-test-voice { background: #0ea5e9; color: #fff; border: none; border-radius: 8px; padding: 7px 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn-test-voice:hover { background: #0284c7; }
+  .topic-select { flex: 1; min-width: 200px; padding: 7px 10px; border-radius: 8px; border: 2px solid #94a3b8; background: #f8fafc; color: #0f172a; font-size: 0.88rem; font-weight: 700; outline: none; }
+  .topic-select:focus { border-color: #2563eb; }
+  .voice-tip { font-size: 0.8rem; color: #475569; background: #f1f5f9; padding: 5px 9px; border-radius: 6px; line-height: 1.45; }
+  .round-group { display: flex; gap: 5px; flex-wrap: wrap; }
+  .btn-rnd { border: 2px solid #94a3b8; background: #f8fafc; color: #334155; border-radius: 8px; padding: 4px 10px; font-size: 0.84rem; font-weight: 800; cursor: pointer; }
+  .btn-rnd.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .import-log { font-size: 0.84rem; color: #0f172a; background: #f8fafc; padding: 7px 10px; border-radius: 8px; border: 1px solid #e2e8f0; display: none; line-height: 1.45; max-height: 130px; overflow-y: auto; }
+  .scoreboard { display: flex; justify-content: space-around; background: rgba(255,255,255,0.92); border-radius: 12px; padding: 10px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .stat-item { text-align: center; }
+  .stat-label { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+  .stat-value { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+  .stat-value.streak { color: #ea580c; }
+  .stat-value.score { color: #2563eb; }
+  .audio-panel { background: rgba(255,255,255,0.94); border-radius: 14px; padding: 14px; margin-bottom: 12px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.07); }
+  .audio-hint { font-size: 0.96rem; color: #475569; margin-bottom: 10px; font-weight: 700; }
+  .audio-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .btn-play { border: none; border-radius: 12px; padding: 12px 20px; font-size: 1.06rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-normal { background: #2563eb; color: #fff; box-shadow: 0 4px 0 #1d4ed8; }
+  .btn-normal:active { transform: translateY(2px); box-shadow: 0 2px 0 #1d4ed8; }
+  .btn-slow { background: #0d9488; color: #fff; box-shadow: 0 4px 0 #0f766e; }
+  .btn-slow:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f766e; }
+  .feedback-msg { margin-top: 10px; min-height: 24px; font-size: 1.02rem; font-weight: 800; }
+  .feedback-correct { color: #16a34a; }
+  .feedback-wrong { color: #dc2626; }
+  .explain-box { display: none; background: #fffbeb; border: 2.5px solid #f59e0b; border-radius: 12px; padding: 12px; margin-top: 10px; text-align: left; }
+  .explain-header { font-size: 0.88rem; font-weight: 800; color: #b45309; margin-bottom: 4px; }
+  .explain-en { font-size: 1.12rem; font-weight: 700; color: #0f172a; line-height: 1.45; margin-bottom: 4px; }
+  .highlight-word { background: #fde047; padding: 1px 5px; border-radius: 5px; }
+  .explain-zh { font-size: 0.98rem; color: #334155; font-weight: 600; margin-bottom: 8px; }
+  .grammar-box { background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px; font-size: 0.9rem; color: #1e3a8a; line-height: 1.45; }
+  .grammar-tag { display: inline-block; background: #2563eb; color: #fff; font-size: 0.78rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-right: 6px; }
+  .explain-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .btn-speed { border: 2px solid #d97706; background: #fff; color: #b45309; border-radius: 7px; padding: 5px 8px; font-size: 0.84rem; font-weight: 800; cursor: pointer; }
+  .btn-speed.active { background: #d97706; color: #fff; }
+  .btn-replay-sent { background: #f59e0b; color: #fff; border: none; border-radius: 9px; padding: 8px 13px; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
+  .btn-next { background: #16a34a; color: #fff; border: none; border-radius: 9px; padding: 9px 16px; font-size: 0.98rem; font-weight: 800; cursor: pointer; flex-grow: 1; }
+  .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 600px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+  .word-card { background: rgba(255,255,255,0.95); border: 2.5px solid #cbd5e1; border-radius: 14px; padding: 12px 10px; text-align: left; cursor: pointer; position: relative; box-shadow: 0 3px 0 #cbd5e1; min-height: 104px; display: flex; flex-direction: column; justify-content: center; transition: transform 0.12s ease; }
+  .word-card:hover { transform: translateY(-2px); border-color: #60a5fa; }
+  .word-card:active { transform: translateY(2px); }
+  .card-letter { position: absolute; top: 8px; left: 10px; background: #e2e8f0; color: #334155; font-weight: 800; font-size: 0.86rem; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .card-en { font-size: 1.24rem; font-weight: 800; color: #0f172a; margin-top: 16px; margin-bottom: 3px; word-break: break-word; }
+  .card-zh { font-size: 0.96rem; color: #475569; font-weight: 600; }
+  .card-pos { display: inline-block; font-size: 0.78rem; color: #64748b; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; margin-right: 4px; }
+  .word-card.correct { background: #dcfce7; border-color: #16a34a; box-shadow: 0 3px 0 #15803d; }
+  .word-card.correct .card-letter { background: #16a34a; color: #fff; }
+  .word-card.wrong { background: #fee2e2; border-color: #dc2626; box-shadow: 0 3px 0 #b91c1c; }
+  .word-card.wrong .card-letter { background: #dc2626; color: #fff; }
+  .footer-actions { display: flex; justify-content: center; margin-bottom: 18px; }
+  .btn-summary { background: #334155; color: #fff; border: none; border-radius: 10px; padding: 11px 18px; font-size: 0.94rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.65); z-index: 999; padding: 12px; overflow-y: auto; }
+  .modal-card { background: #fff; max-width: 780px; margin: 10px auto; border-radius: 14px; padding: 16px; }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .round-complete-banner { background: #dcfce7; border: 2px solid #16a34a; color: #166534; padding: 10px 12px; border-radius: 10px; font-weight: 800; margin-bottom: 10px; display: none; }
+  .modal-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn-tool { border: none; border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; font-weight: 700; cursor: pointer; background: #e2e8f0; color: #1e293b; }
+  .btn-tool.primary { background: #2563eb; color: #fff; }
+  .btn-tool.restart { background: #16a34a; color: #fff; }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .summary-table th, .summary-table td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; vertical-align: top; }
+  .summary-table th { background: #f1f5f9; }
+  .tag-missed { display: inline-block; background: #fee2e2; color: #b91c1c; font-size: 0.75rem; font-weight: 800; padding: 2px 5px; border-radius: 5px; margin-left: 4px; }
+  .mini-audio { background: #dbeafe; color: #1d4ed8; border: none; border-radius: 5px; padding: 3px 7px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin-top: 4px; }
+  @media print {
+    .bg-bubbles, .container, .modal-tools, .btn-close-modal, .mini-audio { display: none !important; }
+    .modal-overlay { display: block !important; position: static; background: none; padding: 0; }
+    .modal-card { box-shadow: none; margin: 0; padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-bubbles" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<div class="container">
+  <div class="header">
+    <h1>🎧 國中必備英文單字聽力選選看 V8.2</h1>
+    <div id="vocabStatusBadge" class="vocab-badge">📚 題庫已就緒（40 個基礎核心單字）</div>
+  </div>
+
+  <div class="control-bar" id="importBar">
+    <div class="ctrl-row">
+      <div class="ctrl-label">📂 擴充字庫（可全選 <code>vocab_pack_*.js</code> 或拖曳到此）：</div>
+      <label for="packFileInput" class="btn-import">📂 手動載入擴充字庫檔</label>
+      <input type="file" id="packFileInput" multiple style="position:absolute;left:-9999px;opacity:0;" onchange="handleManualPackFiles(this)">
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label">🗂️ 選擇練習字庫主題：</div>
+      <select id="topicSelect" class="topic-select" onchange="onTopicChange()">
+        <option value="ALL">🌐 全部已載入字庫（混合出題）</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label">🗣️ 英語語音聲線：</div>
+      <select id="voiceSelect" class="topic-select" onchange="onVoiceChange()">
+        <option value="">自動偵測最自然英語人聲...</option>
+      </select>
+      <button class="btn-test-voice" onclick="testSelectedVoice()">🔊 試聽人聲</button>
+    </div>
+    <div class="voice-tip">💡 <strong>更像真人的小秘訣：</strong>系統已自動優先選用 <code>Natural / Google / Samantha</code> 等擬真語音；若用電腦版 <strong>Microsoft Edge</strong> 開啟，可選用標示 <strong>Natural</strong> 的雲端 AI 真人發音！</div>
+    <div class="ctrl-row">
+      <div class="ctrl-label">🎯 每回合題數：</div>
+      <div class="round-group">
+        <button id="rnd-10" class="btn-rnd" onclick="setRoundLimit(10)">10 題</button>
+        <button id="rnd-20" class="btn-rnd active" onclick="setRoundLimit(20)">20 題</button>
+        <button id="rnd-30" class="btn-rnd" onclick="setRoundLimit(30)">30 題</button>
+        <button id="rnd-50" class="btn-rnd" onclick="setRoundLimit(50)">50 題</button>
+        <button id="rnd-0" class="btn-rnd" onclick="setRoundLimit(0)">無限練習</button>
+      </div>
+    </div>
+    <div id="importLogBox" class="import-log"></div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="stat-item"><div class="stat-label">本回合進度</div><div id="statRound" class="stat-value">1 / 20</div></div>
+    <div class="stat-item"><div class="stat-label">首次答對</div><div id="statCorrect" class="stat-value score">0</div></div>
+    <div class="stat-item"><div class="stat-label">最高連對</div><div id="statStreak" class="stat-value streak">0</div></div>
+  </div>
+
+  <div class="audio-panel">
+    <div id="audioHint" class="audio-hint">點擊下方「播放單字」開始聽音辨字</div>
+    <div class="audio-btns">
+      <button class="btn-play btn-normal" onclick="playWord(0.95)">🔊 播放單字</button>
+      <button class="btn-play btn-slow" onclick="playWord(0.6)">🐢 慢速發音</button>
+    </div>
+    <div id="feedbackMsg" class="feedback-msg"></div>
+
+    <div id="explainBox" class="explain-box">
+      <div class="explain-header">📖 實用例句、中文與文法解析：</div>
+      <div id="explainEn" class="explain-en"></div>
+      <div id="explainZh" class="explain-zh"></div>
+      <div id="grammarBox" class="grammar-box"></div>
+      <div class="explain-actions">
+        <button id="spd-065" class="btn-speed" onclick="setSentenceSpeed(0.65)">0.65x</button>
+        <button id="spd-090" class="btn-speed active" onclick="setSentenceSpeed(0.9)">0.9x</button>
+        <button id="spd-115" class="btn-speed" onclick="setSentenceSpeed(1.15)">1.15x</button>
+        <button class="btn-replay-sent" onclick="playSentence()">🔊 再聽一次例句</button>
+        <button id="btnNext" class="btn-next" onclick="nextQuestion()">下一題 ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cardsGrid" class="cards-grid"></div>
+
+  <div class="footer-actions">
+    <button class="btn-summary" onclick="openSummaryModal(false)">📋 檢視本次單字、文法與例句總表</button>
+  </div>
+</div>
+
+<div id="summaryModal" class="modal-overlay">
+  <div class="modal-card">
+    <div id="roundCompleteBanner" class="round-complete-banner"></div>
+    <div class="modal-top">
+      <h2 style="margin:0;font-size:1.18rem;">📋 單字、文法與例句總表（共 <span id="summaryCount">0</span> 字）</h2>
+      <button class="btn-tool btn-close-modal" onclick="closeSummaryModal()">✖ 關閉</button>
+    </div>
+    <div class="modal-tools">
+      <button class="btn-tool primary" onclick="copySummaryText()">📄 複製文字總表</button>
+      <button class="btn-tool" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
+      <button class="btn-tool restart" onclick="restartNewRound()">🔄 開始新一回合</button>
+    </div>
+    <div id="summaryBody"></div>
+  </div>
+</div>
+
+<script>
+var RAW_DATA = [
+  ["ability","n.","能力","She has the ability to solve difficult math problems.","她有解決困難數學題的能力。"],
+  ["abroad","adv.","在國外；出國","My cousin plans to study abroad next year.","我表哥計畫明年出國留學。"],
+  ["absent","adj.","缺席的","Why was Kevin absent from class yesterday?","凱文昨天為什麼缺席沒來上課？"],
+  ["accept","v.","接受","Thank you for accepting our invitation to dinner.","謝謝你接受我們的晚餐邀請。"],
+  ["achieve","v.","達成；實現","Hard work will help you achieve your goals.","努力工作會幫助你達成目標。"],
+  ["advice","n.","建議；忠告","Let me give you a piece of good advice.","讓我給你一個好建議。"],
+  ["afraid","adj.","害怕的","Don't be afraid to ask questions in class.","在課堂上不要害怕發問。"],
+  ["although","conj.","雖然；儘管","Although it was raining, we still went hiking.","雖然下著雨，我們還是去健行了。"],
+  ["ancient","adj.","古代的；古老的","We visited an ancient castle during our trip.","我們在旅行期間參觀了一座古堡。"],
+  ["available","adj.","有空的；可取得的","Is this seat next to you available?","你旁邊這個座位有人坐嗎？"],
+  ["avoid","v.","避免","Leave early to avoid heavy morning traffic.","早點出門以避開早上的尖峰車潮。"],
+  ["believe","v.","相信","I believe you can do a great job.","我相信你能做得很好。"],
+  ["borrow","v.","借入","May I borrow your dictionary for a minute?","我可以借用你的字典一下嗎？"],
+  ["celebrate","v.","慶祝","How does your family celebrate Lunar New Year?","你們家如何慶祝農曆新年？"],
+  ["comfortable","adj.","舒服的","This new sofa is very soft and comfortable.","這張新沙發非常柔軟舒適。"],
+  ["convenient","adj.","方便的","Taking the MRT is fast and convenient.","搭捷運既快速又方便。"],
+  ["dangerous","adj.","危險的","Swimming in the river after heavy rain is dangerous.","大雨過後在河裡游泳很危險。"],
+  ["decide","v.","決定","We decided to have a picnic at the park.","我們決定去公園野餐。"],
+  ["delicious","adj.","美味的","The beef noodles at that stand are very delicious.","那家攤子的牛肉麵非常美味。"],
+  ["develop","v.","發展；養成","Reading every day helps develop good habits.","每天閱讀有助於養成好習慣。"],
+  ["different","adj.","不同的","People from different countries have different customs.","來自不同國家的人有不同的習俗。"],
+  ["difficult","adj.","困難的","This science question is too difficult for me.","這題自然科學問題對我來說太難了。"],
+  ["encourage","v.","鼓勵","Our teacher always encourages us to speak English.","我們老師總是鼓勵我們說英文。"],
+  ["environment","n.","環境","Keeping our environment clean is everyone's job.","保持環境整潔是每個人的責任。"],
+  ["especially","adv.","尤其；特別","I love fruit, especially sweet mangoes in summer.","我喜歡水果，尤其是夏天的甜芒果。"],
+  ["excellent","adj.","極好的；優秀的","She got an excellent grade on her history test.","她在歷史考試中拿到了極好的成績。"],
+  ["exercise","n./v.","運動；練習","Doing regular exercise keeps your body strong.","規律運動讓你的身體保持強壯。"],
+  ["experience","n.","經驗","Traveling abroad is an unforgettable experience.","出國旅行是一次難忘的經驗。"],
+  ["explain","v.","解釋；說明","Could you explain this rule to me again?","你能再向我解釋一次這個規則嗎？"],
+  ["famous","adj.","有名的","Sun Moon Lake is famous for its beautiful scenery.","日月潭以美麗的風景聞名。"],
+  ["foreign","adj.","外國的","Learning a foreign language opens a new window.","學習外語能開啟一扇新的窗。"],
+  ["friendly","adj.","友善的","The local people here are warm and friendly.","這裡的當地人既熱情又友善。"],
+  ["healthy","adj.","健康的","Eating fresh vegetables helps you stay healthy.","吃新鮮蔬菜有助於保持健康。"],
+  ["important","adj.","重要的","Drinking enough water every day is very important.","每天喝足夠的水非常重要。"],
+  ["improve","v.","改善；進步","Practice every day, and your English will improve.","每天練習，你的英文就會進步。"],
+  ["library","n.","圖書館","Let's study together at the city library tomorrow.","我們明天一起去市立圖書館讀書吧。"],
+  ["memory","n.","記憶；回憶","Childhood trips are my happiest memories.","童年的旅行是我最快樂的回憶。"],
+  ["necessary","adj.","必要的","Is it necessary to bring an umbrella today?","今天有必要帶雨傘嗎？"],
+  ["practice","v./n.","練習","You need more practice before the piano contest.","鋼琴比賽前你需要更多練習。"],
+  ["weather","n.","天氣","The weather is sunny and warm this morning.","今天早上天氣晴朗又溫暖。"]
+];
+
+var PACK_TITLES = {
+  "BASE": "📘 基礎核心單字",
+  "pack_2": "🏫 校園學習與日常動作 (Pack 2)",
+  "pack_3": "🍜 飲食、交通與旅遊天氣 (Pack 3)",
+  "pack_4": "🏠 居家生活、購物與健康 (Pack 4)",
+  "pack_5": "🌿 自然天氣、動植物與時間 (Pack 5)",
+  "pack_6": "😊 情緒個性、人際與職場 (Pack 6)",
+  "pack_7": "💻 科技娛樂、文化與形容詞 (Pack 7)",
+  "pack_8": "🎓 會考抽象名詞與高頻形容詞 (Pack 8)",
+  "pack_9": "🏃 高頻動作動詞 A–D (Pack 9)",
+  "pack_10": "⚡ 高頻動作動詞 D–O (Pack 10)",
+  "pack_11": "🚀 高頻動作動詞 P–W (Pack 11)",
+  "pack_12": "🏢 城市建築、空間與方位介系詞 (Pack 12)",
+  "pack_13": "👕 服飾配件、外觀與日常用品 (Pack 13)",
+  "pack_14": "🏆 運動休閒、興趣與比賽活動 (Pack 14)",
+  "pack_15": "⚖️ 社會議題、法律與公共事務 (Pack 15)"
+};
+
+var englishVoices = [];
+var selectedVoiceURI = "";
+
+function scoreEnglishVoice(v) {
+  var name = (v.name || "").toLowerCase();
+  var lang = (v.lang || "").toLowerCase();
+  var score = 0;
+  if (lang === "en-us" || lang === "en_us") score += 40;
+  else if (lang === "en-gb" || lang === "en_gb") score += 32;
+  else if (lang.indexOf("en") === 0) score += 20;
+
+  if (name.indexOf("natural") !== -1 || name.indexOf("neural") !== -1) score += 100;
+  if (name.indexOf("google us english") !== -1) score += 85;
+  else if (name.indexOf("google") !== -1) score += 70;
+  if (name.indexOf("aria") !== -1 || name.indexOf("jenny") !== -1 || name.indexOf("guy") !== -1 || name.indexOf("ava") !== -1 || name.indexOf("andrew") !== -1) score += 65;
+  if (name.indexOf("samantha") !== -1 || name.indexOf("daniel") !== -1 || name.indexOf("karen") !== -1 || name.indexOf("enhanced") !== -1 || name.indexOf("premium") !== -1) score += 60;
+  if (name.indexOf("zira") !== -1 || name.indexOf("david") !== -1 || name.indexOf("mark") !== -1) score += 25;
+  return score;
+}
+
+function populateEnglishVoices() {
+  if (!("speechSynthesis" in window)) return;
+  var all = window.speechSynthesis.getVoices() || [];
+  var filtered = all.filter(function(v) {
+    return v.lang && v.lang.toLowerCase().indexOf("en") === 0;
+  });
+  if (filtered.length === 0) return;
+
+  filtered.sort(function(a, b) {
+    return scoreEnglishVoice(b) - scoreEnglishVoice(a);
+  });
+  englishVoices = filtered;
+
+  var sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  var prev = selectedVoiceURI || sel.value;
+  sel.innerHTML = "";
+
+  for (var i = 0; i < englishVoices.length; i++) {
+    var v = englishVoices[i];
+    var opt = document.createElement("option");
+    opt.value = v.voiceURI;
+    var tag = "";
+    var lower = v.name.toLowerCase();
+    if (lower.indexOf("natural") !== -1 || lower.indexOf("neural") !== -1 || lower.indexOf("google") !== -1 || lower.indexOf("samantha") !== -1) {
+      tag = "⭐ 推薦自然人聲 | ";
+    }
+    opt.textContent = tag + v.name + " (" + v.lang + ")";
+    sel.appendChild(opt);
+  }
+
+  var found = englishVoices.some(function(v) { return v.voiceURI === prev; });
+  if (found) {
+    sel.value = prev;
+    selectedVoiceURI = prev;
+  } else {
+    sel.value = englishVoices[0].voiceURI;
+    selectedVoiceURI = englishVoices[0].voiceURI;
+  }
+}
+
+function onVoiceChange() {
+  var sel = document.getElementById("voiceSelect");
+  selectedVoiceURI = sel ? sel.value : "";
+  testSelectedVoice();
+}
+
+function testSelectedVoice() {
+  speakEnglish("Hello! Let's practice English vocabulary together.", 0.95);
+}
+
+if ("speechSynthesis" in window) {
+  populateEnglishVoices();
+  if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+    window.speechSynthesis.onvoiceschanged = populateEnglishVoices;
+  }
+}
+
+var ALL_WORDS = [];
+var ACTIVE_WORDS = [];
+var seenWords = {};
+var loadedPackCount = 0;
+var selectedTopic = "ALL";
+var topicStats = {};
+
+function detectTopicFromFilename(filename) {
+  var m = String(filename || "").match(/pack[_\-\s]*(\d+)/i);
+  if (m) {
+    var key = "pack_" + m[1];
+    return { id: key, label: PACK_TITLES[key] || ("📦 擴充字庫 Pack " + m[1]) };
+  }
+  var clean = String(filename || "自訂匯入").replace(/\.js$/i, "");
+  return { id: "custom_" + clean, label: "📂 " + clean };
+}
+
+function analyzeGrammarPattern(sentEn, targetWord, pos) {
+  var s = sentEn.trim();
+  var hints = [];
+  if (s.endsWith("?")) {
+    hints.push(/^(What|Where|When|Why|Who|How|Which)/i.test(s) ? "Wh- 疑問句型（疑問詞 + 助動詞/be動詞 + 主詞）" : "Yes/No 疑問句（助動詞或 be 動詞移至句首）");
+  } else if (s.endsWith("!")) {
+    hints.push(/^(What|How)/i.test(s) ? "感嘆句型（What + 名詞片語 / How + 形容詞）" : "祈使句型（原形動詞開頭表叮嚀）");
+  } else if (/^(Please|Don't|Never|Be|Keep|Turn|Put|Take|Look|Make|Set|Follow|Remember|Wash|Cover|Sign|Press|Smile|Compare|Pay|Drive|Leave)/.test(s)) {
+    hints.push("祈使句（以原形動詞開頭，省略主詞 you）");
+  }
+  if (/(have|has)\s+(already\s+|never\s+|just\s+|ever\s+)?[a-z]+(ed|en|t|n)/i.test(s)) hints.push("現在完成式 [have/has + 過去分詞 p.p.]");
+  else if (/(was|were)\s+[a-z]+ing/i.test(s)) hints.push("過去進行式 [was/were + V-ing]");
+  else if (/(am|is|are)\s+[a-z]+ing/i.test(s)) hints.push("現在進行式 [be + V-ing]");
+  else if (/(will|be going to)/i.test(s)) hints.push("未來式 [will / be going to + 原形動詞]");
+
+  if (/(Although|Though|Because|If|When|While|Before|After|Unless|Until|Since)/i.test(s)) {
+    var m = s.match(/(Although|Though|Because|If|When|While|Before|After|Unless|Until|Since)/i);
+    hints.push("複句結構（連接詞 " + m[1] + " 引導副詞子句）");
+  } else if (/^[A-Z][a-z]+ing/.test(s)) {
+    hints.push("動名詞片語 [V-ing] 置於句首當主詞，視為單數");
+  } else if (/(want|plan|decide|hope|need|agree|learn|try|forget|remember)\s+to\s+[a-z]+/i.test(s)) {
+    hints.push("動詞後接不定詞 [V + to + 原形動詞]");
+  }
+  if (hints.length === 0) hints.push("[S + V + O/C] 基本直述句型，搭配" + (pos ? pos + " " : "") + targetWord + "。");
+  return hints.slice(0, 2).join("；") + "。";
+}
+
+function addWordList(list, topicId, topicLabel) {
+  if (!Array.isArray(list)) return 0;
+  var added = 0;
+  if (!topicStats[topicId]) topicStats[topicId] = { label: topicLabel, count: 0 };
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    if (Array.isArray(item) && item.length >= 5) {
+      var enStr = String(item[0]).trim();
+      var posStr = String(item[1]).trim();
+      var zhStr = String(item[2]).trim();
+      var sentEnStr = String(item[3]).trim();
+      var sentZhStr = String(item[4]).trim();
+      var key = enStr.toLowerCase();
+      if (key && !seenWords[key]) {
+        seenWords[key] = true;
+        var gramStr = (item.length >= 6 && item[5]) ? String(item[5]).trim() : analyzeGrammarPattern(sentEnStr, enStr, posStr);
+        ALL_WORDS.push({ en: enStr, pos: posStr, zh: zhStr, sentEn: sentEnStr, sentZh: sentZhStr, grammar: gramStr, topic: topicId });
+        topicStats[topicId].count++;
+        added++;
+      }
+    }
+  }
+  return added;
+}
+
+function rebuildTopicDropdown() {
+  var sel = document.getElementById("topicSelect");
+  if (!sel) return;
+  var prevVal = sel.value || selectedTopic;
+  sel.innerHTML = "";
+  var optAll = document.createElement("option");
+  optAll.value = "ALL";
+  optAll.textContent = "🌐 全部已載入字庫（共 " + ALL_WORDS.length + " 字混合）";
+  sel.appendChild(optAll);
+
+  var keys = Object.keys(topicStats);
+  keys.sort(function(a, b) {
+    if (a === "BASE") return -1;
+    if (b === "BASE") return 1;
+    var ma = a.match(/^pack_(\d+)$/);
+    var mb = b.match(/^pack_(\d+)$/);
+    if (ma && mb) return parseInt(ma[1], 10) - parseInt(mb[1], 10);
+    if (ma) return -1;
+    if (mb) return 1;
+    return a.localeCompare(b);
+  });
+
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (topicStats[k].count > 0) {
+      var opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = topicStats[k].label + "（" + topicStats[k].count + " 字）";
+      sel.appendChild(opt);
+    }
+  }
+  sel.value = (prevVal === "ALL" || (topicStats[prevVal] && topicStats[prevVal].count > 0)) ? prevVal : "ALL";
+  selectedTopic = sel.value;
+}
+
+function applyTopicFilter() {
+  if (selectedTopic === "ALL") {
+    ACTIVE_WORDS = ALL_WORDS.slice();
+  } else {
+    ACTIVE_WORDS = ALL_WORDS.filter(function(w) { return w.topic === selectedTopic; });
+    if (ACTIVE_WORDS.length < 6) ACTIVE_WORDS = ALL_WORDS.slice();
+  }
+  refillUnused();
+}
+
+function onTopicChange() {
+  var sel = document.getElementById("topicSelect");
+  selectedTopic = sel ? sel.value : "ALL";
+  applyTopicFilter();
+  setupQuestion(true);
+}
+
+function extractVocabRowsSafe(text) {
+  var rows = [], currentRow = [], inString = false, quoteChar = "", buf = "", len = text.length;
+  for (var i = 0; i < len; i++) {
+    var ch = text[i];
+    if (inString) {
+      if (ch === "\\" && i + 1 < len) {
+        var nextCh = text[i + 1];
+        buf += (nextCh === "n" ? "\n" : (nextCh === "t" ? "\t" : nextCh));
+        i++;
+      } else if (ch === quoteChar) {
+        inString = false;
+        currentRow.push(buf);
+        buf = "";
+      } else { buf += ch; }
+    } else {
+      if (ch === '"' || ch === "'") { inString = true; quoteChar = ch; buf = ""; }
+      else if (ch === "[") { currentRow = []; }
+      else if (ch === "]") {
+        if (currentRow.length >= 5) rows.push(currentRow.slice(0, 6));
+        currentRow = [];
+      }
+    }
+  }
+  return rows;
+}
+
+function updateVocabBadge() {
+  var badgeEl = document.getElementById("vocabStatusBadge");
+  if (!badgeEl) return;
+  if (loadedPackCount > 0) {
+    badgeEl.style.background = "rgba(220,252,231,0.94)"; badgeEl.style.color = "#166534"; badgeEl.style.borderColor = "#86efac";
+    badgeEl.textContent = "📚 目前題庫總計：" + ALL_WORDS.length + " 個單字（已載入 " + loadedPackCount + " 組擴充包）";
+  } else {
+    badgeEl.textContent = "📚 目前題庫總計：" + ALL_WORDS.length + " 個基礎單字（可匯入 vocab_pack 擴充）";
+  }
+  rebuildTopicDropdown();
+}
+
+function showLog(msg) {
+  var logBox = document.getElementById("importLogBox");
+  if (logBox) { logBox.style.display = "block"; logBox.innerHTML = msg; }
+}
+
+function processFileList(files) {
+  if (!files || files.length === 0) return;
+  showLog("⏳ 正在讀取 " + files.length + " 個檔案，請稍候...");
+  var processed = 0, newlyLoadedFiles = 0, beforeCount = ALL_WORDS.length, details = [];
+
+  for (var idx = 0; idx < files.length; idx++) {
+    (function(file) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var code = (e.target && e.target.result) ? String(e.target.result) : "";
+          var rows = extractVocabRowsSafe(code);
+          var topicInfo = detectTopicFromFilename(file.name);
+          var addedFromFile = addWordList(rows, topicInfo.id, topicInfo.label);
+          if (addedFromFile > 0) { newlyLoadedFiles++; details.push("✅ <strong>" + file.name + "</strong>：新增 " + addedFromFile + " 字 → 歸類至「" + topicInfo.label + "」"); }
+          else if (rows.length > 0) { details.push("ℹ️ <strong>" + file.name + "</strong>：單字已存在題庫中"); }
+          else { details.push("⚠️ <strong>" + file.name + "</strong>：未偵測到單字格式"); }
+        } catch (err) { details.push("❌ <strong>" + file.name + "</strong>：解析失敗"); }
+        processed++;
+        if (processed === files.length) {
+          loadedPackCount += newlyLoadedFiles;
+          updateVocabBadge();
+          applyTopicFilter();
+          setupQuestion(false);
+          var totalAdded = ALL_WORDS.length - beforeCount;
+          showLog((totalAdded > 0 ? "🎉 <strong>共新增 " + totalAdded + " 字，題庫總計 " + ALL_WORDS.length + " 字！</strong>（可在下方下拉選單切換主題）<br>" : "📋 <strong>讀取完畢：</strong><br>") + details.join("<br>"));
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    })(files[idx]);
+  }
+}
+
+function handleManualPackFiles(inputEl) {
+  if (!inputEl || !inputEl.files || inputEl.files.length === 0) return;
+  var arr = [];
+  for (var i = 0; i < inputEl.files.length; i++) arr.push(inputEl.files[i]);
+  processFileList(arr);
+  inputEl.value = "";
+}
+
+function autoLoadLocalPacksAsync() {
+  window.EXTRA_VOCAB_PACKS = window.EXTRA_VOCAB_PACKS || [];
+  var packFiles = [];
+  for (var p = 2; p <= 20; p++) packFiles.push("vocab_pack_" + p + ".js");
+  packFiles.forEach(function(src) {
+    var s = document.createElement("script"); s.src = src; s.async = true;
+    s.onload = function() {
+      var newlyAdded = 0;
+      var topicInfo = detectTopicFromFilename(src);
+      if (Array.isArray(window.EXTRA_VOCAB_PACKS)) {
+        while (window.EXTRA_VOCAB_PACKS.length > 0) newlyAdded += addWordList(window.EXTRA_VOCAB_PACKS.shift(), topicInfo.id, topicInfo.label);
+      }
+      if (newlyAdded > 0) { loadedPackCount++; updateVocabBadge(); applyTopicFilter(); }
+    };
+    s.onerror = function() {};
+    document.body.appendChild(s);
+  });
+}
+
+var importBarEl = document.getElementById("importBar");
+if (importBarEl) {
+  importBarEl.addEventListener("dragover", function(e) { e.preventDefault(); importBarEl.style.background = "rgba(238,242,255,0.96)"; });
+  importBarEl.addEventListener("dragleave", function(e) { e.preventDefault(); importBarEl.style.background = "rgba(255,255,255,0.92)"; });
+  importBarEl.addEventListener("drop", function(e) {
+    e.preventDefault(); importBarEl.style.background = "rgba(255,255,255,0.92)";
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) processFileList(e.dataTransfer.files);
+  });
+}
+
+var roundLimit = 20, roundNum = 1, correctCount = 0, currentStreak = 0, maxStreak = 0;
+var currentTarget = null, currentOptions = [], answeredCorrectly = false, wrongInCurrentRound = false;
+var sentenceSpeed = 0.9, unusedIndices = [], practicedHistory = [], historyMap = {};
+var LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+function setRoundLimit(limit) {
+  roundLimit = limit;
+  var opts = [10, 20, 30, 50, 0];
+  for (var i = 0; i < opts.length; i++) {
+    var btn = document.getElementById("rnd-" + opts[i]);
+    if (btn) btn.className = "btn-rnd" + (opts[i] === limit ? " active" : "");
+  }
+  updateStats();
+  updateNextButtonLabel();
+}
+
+function updateNextButtonLabel() {
+  var btnNext = document.getElementById("btnNext");
+  if (!btnNext) return;
+  btnNext.textContent = (roundLimit > 0 && roundNum >= roundLimit) ? "🎉 完成本回合！檢視總表 📋" : "下一題 ➡️";
+}
+
+function restartNewRound() {
+  closeSummaryModal();
+  roundNum = 1; correctCount = 0; currentStreak = 0; maxStreak = 0;
+  practicedHistory = []; historyMap = {};
+  updateStats();
+  setupQuestion(true);
+}
+
+function refillUnused() {
+  unusedIndices = [];
+  for (var i = 0; i < ACTIVE_WORDS.length; i++) unusedIndices.push(i);
+  for (var j = unusedIndices.length - 1; j > 0; j--) {
+    var r = Math.floor(Math.random() * (j + 1));
+    var tmp = unusedIndices[j]; unusedIndices[j] = unusedIndices[r]; unusedIndices[r] = tmp;
+  }
+}
+
+function speakEnglish(text, rate) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = rate || 0.95;
+    if (englishVoices.length === 0) populateEnglishVoices();
+    if (selectedVoiceURI && englishVoices.length > 0) {
+      for (var i = 0; i < englishVoices.length; i++) {
+        if (englishVoices[i].voiceURI === selectedVoiceURI) {
+          utter.voice = englishVoices[i];
+          utter.lang = englishVoices[i].lang || "en-US";
+          break;
+        }
+      }
+    }
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function playWord(rate) {
+  if (!currentTarget) return;
+  document.getElementById("audioHint").textContent = "🔊 正在朗讀題目單字，請從下方 A～F 選出正確卡片";
+  speakEnglish(currentTarget.en, rate);
+}
+
+function playSentence() { if (currentTarget) speakEnglish(currentTarget.sentEn, sentenceSpeed); }
+
+function setSentenceSpeed(spd) {
+  sentenceSpeed = spd;
+  document.getElementById("spd-065").className = "btn-speed" + (spd === 0.65 ? " active" : "");
+  document.getElementById("spd-090").className = "btn-speed" + (spd === 0.9 ? " active" : "");
+  document.getElementById("spd-115").className = "btn-speed" + (spd === 1.15 ? " active" : "");
+  playSentence();
+}
+
+function highlightTargetInSentence(sentence, targetWord) {
+  var escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  var regex = new RegExp("\\b(" + escaped + "[a-zA-Z]*)\\b", "gi");
+  return sentence.replace(regex, '<span class="highlight-word">$1</span>');
+}
+
+function recordPracticed(wordObj, isWrong) {
+  var key = wordObj.en.toLowerCase();
+  if (!historyMap[key]) {
+    var entry = { wordObj: wordObj, everWrong: !!isWrong };
+    historyMap[key] = entry;
+    practicedHistory.push(entry);
+  } else if (isWrong) { historyMap[key].everWrong = true; }
+}
+
+function setupQuestion(autoSpeak) {
+  if (ACTIVE_WORDS.length === 0) ACTIVE_WORDS = ALL_WORDS.slice();
+  if (unusedIndices.length === 0) refillUnused();
+  var targetIdx = unusedIndices.pop();
+  currentTarget = ACTIVE_WORDS[targetIdx];
+  answeredCorrectly = false;
+  wrongInCurrentRound = false;
+
+  document.getElementById("feedbackMsg").textContent = "";
+  document.getElementById("feedbackMsg").className = "feedback-msg";
+  document.getElementById("explainBox").style.display = "none";
+  updateNextButtonLabel();
+
+  var pool = [];
+  for (var i = 0; i < ACTIVE_WORDS.length; i++) if (i !== targetIdx) pool.push(i);
+  for (var j = pool.length - 1; j > 0; j--) {
+    var r = Math.floor(Math.random() * (j + 1));
+    var t = pool[j]; pool[j] = pool[r]; pool[r] = t;
+  }
+
+  var chosen = [currentTarget];
+  for (var k = 0; k < 5 && k < pool.length; k++) chosen.push(ACTIVE_WORDS[pool[k]]);
+  for (var m = chosen.length - 1; m > 0; m--) {
+    var s = Math.floor(Math.random() * (m + 1));
+    var tmp2 = chosen[m]; chosen[m] = chosen[s]; chosen[s] = tmp2;
+  }
+  currentOptions = chosen;
+
+  var gridEl = document.getElementById("cardsGrid");
+  gridEl.innerHTML = "";
+  for (var idx = 0; idx < currentOptions.length; idx++) {
+    var item = currentOptions[idx];
+    var card = document.createElement("button");
+    card.className = "word-card";
+    card.id = "card-" + idx;
+    card.setAttribute("onclick", "handleCardClick(" + idx + ")");
+    card.innerHTML = '<div class="card-letter">' + LETTERS[idx] + '</div><div class="card-en">' + item.en + '</div><div class="card-zh"><span class="card-pos">' + item.pos + '</span>' + item.zh + '</div>';
+    gridEl.appendChild(card);
+  }
+  if (autoSpeak) setTimeout(function() { playWord(0.95); }, 180);
+}
+
+function handleCardClick(idx) {
+  if (answeredCorrectly) { speakEnglish(currentOptions[idx].en, 0.95); return; }
+  var picked = currentOptions[idx];
+  var cardEl = document.getElementById("card-" + idx);
+  var feedbackEl = document.getElementById("feedbackMsg");
+
+  if (picked.en === currentTarget.en) {
+    answeredCorrectly = true;
+    cardEl.classList.add("correct");
+    if (!wrongInCurrentRound) {
+      correctCount++; currentStreak++;
+      if (currentStreak > maxStreak) maxStreak = currentStreak;
+    } else { currentStreak = 0; }
+    recordPracticed(currentTarget, wrongInCurrentRound);
+    updateStats();
+
+    feedbackEl.textContent = "🎉 答對了！「" + currentTarget.en + "」就是「" + currentTarget.zh + "」！";
+    feedbackEl.className = "feedback-msg feedback-correct";
+
+    document.getElementById("explainEn").innerHTML = highlightTargetInSentence(currentTarget.sentEn, currentTarget.en);
+    document.getElementById("explainZh").textContent = currentTarget.sentZh;
+    document.getElementById("grammarBox").innerHTML = '<span class="grammar-tag">文法結構</span>' + currentTarget.grammar;
+    document.getElementById("explainBox").style.display = "block";
+    setTimeout(function() { playSentence(); }, 250);
+  } else {
+    wrongInCurrentRound = true; currentStreak = 0;
+    recordPracticed(currentTarget, true);
+    updateStats();
+    cardEl.classList.add("wrong");
+    feedbackEl.textContent = "❌ 這是「" + picked.en + "（" + picked.zh + "）」，再聽一次試試看！";
+    feedbackEl.className = "feedback-msg feedback-wrong";
+    setTimeout(function() { playWord(0.85); }, 350);
+  }
+}
+
+function nextQuestion() {
+  if (roundLimit > 0 && roundNum >= roundLimit) { openSummaryModal(true); return; }
+  roundNum++; updateStats(); setupQuestion(true);
+}
+
+function updateStats() {
+  document.getElementById("statRound").textContent = roundLimit > 0 ? (roundNum + " / " + roundLimit) : String(roundNum);
+  document.getElementById("statCorrect").textContent = correctCount;
+  document.getElementById("statStreak").textContent = maxStreak;
+}
+
+function openSummaryModal(isRoundFinished) {
+  var bannerEl = document.getElementById("roundCompleteBanner");
+  if (isRoundFinished && roundLimit > 0) {
+    var rate = Math.round((correctCount / roundLimit) * 100);
+    bannerEl.style.display = "block";
+    bannerEl.textContent = "🎊 恭喜完成本回合 " + roundLimit + " 題挑戰！首次答對 " + correctCount + " 題（正確率 " + rate + "%），最高連對 " + maxStreak + " 題！";
+  } else { bannerEl.style.display = "none"; }
+
+  document.getElementById("summaryCount").textContent = practicedHistory.length;
+  var bodyEl = document.getElementById("summaryBody");
+  if (practicedHistory.length === 0) {
+    bodyEl.innerHTML = '<p style="color:#64748b;font-weight:700;">目前還沒有完成任何題目喔！先答對幾題單字再來查看總表吧。</p>';
+  } else {
+    var html = '<table class="summary-table"><thead><tr><th>#</th><th>單字與詞性</th><th>中文解釋</th><th>實用例句、翻譯與文法結構</th></tr></thead><tbody>';
+    for (var i = 0; i < practicedHistory.length; i++) {
+      var item = practicedHistory[i], w = item.wordObj;
+      var badge = item.everWrong ? '<span class="tag-missed">曾答錯</span>' : '';
+      html += '<tr><td>' + (i + 1) + '</td><td><strong>' + w.en + '</strong> <span style="color:#64748b;">' + w.pos + '</span>' + badge +
+        '<br><button class="mini-audio" onclick="speakEnglish(\'' + w.en.replace(/'/g, "\\'") + '\', 0.9)">🔊 單字</button></td><td>' + w.zh + '</td><td><div><strong>' + w.sentEn + '</strong></div><div style="color:#475569;margin-top:2px;">' + w.sentZh + '</div><div style="color:#1d4ed8;font-size:0.84rem;margin-top:4px;background:#eff6ff;padding:4px 6px;border-radius:4px;">💡 ' + w.grammar + '</div>' +
+        '<button class="mini-audio" onclick="speakEnglish(\'' + w.sentEn.replace(/'/g, "\\'") + '\', ' + sentenceSpeed + ')">🔊 例句</button></td></tr>';
+    }
+    html += '</tbody></table>';
+    bodyEl.innerHTML = html;
+  }
+  document.getElementById("summaryModal").style.display = "block";
+}
+
+function closeSummaryModal() { document.getElementById("summaryModal").style.display = "none"; }
+
+function copySummaryText() {
+  if (practicedHistory.length === 0) { alert("目前尚無練習紀錄可複製！"); return; }
+  var lines = ["【國中必備英文單字、文法與例句總表（共 " + practicedHistory.length + " 字）】", ""];
+  for (var i = 0; i < practicedHistory.length; i++) {
+    var item = practicedHistory[i], w = item.wordObj;
+    lines.push((i + 1) + ". " + w.en + " (" + w.pos + ") " + w.zh + (item.everWrong ? " [曾答錯]" : ""));
+    lines.push("   例句：" + w.sentEn);
+    lines.push("   翻譯：" + w.sentZh);
+    lines.push("   文法：" + w.grammar);
+  }
+  var text = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() { alert("✅ 已成功複製單字總表！"); }, function() { fallbackCopy(text); });
+  } else { fallbackCopy(text); }
+}
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); alert("✅ 已成功複製單字總表！"); } catch (e) { alert("複製失敗，請手動選取複製。"); }
+  document.body.removeChild(ta);
+}
+
+addWordList(RAW_DATA, "BASE", PACK_TITLES["BASE"]);
+applyTopicFilter();
+updateVocabBadge();
+updateStats();
+setupQuestion(false);
+setTimeout(autoLoadLocalPacksAsync, 100);
+</script>
+</body>
+</html>
